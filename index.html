@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAM Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Access Required</h2>
+                <p>Please enter the access code to continue</p>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Access Code</label>
+                        <input type="password" id="password" class="form-control" placeholder="Enter access code" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Access Dashboard</button>
+                </form>
+                <div id="loginError" class="error-message hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+        <div class="container">
+            <header class="dashboard-header">
+                <h1>TAM Dashboard</h1>
+                <p>Territory Account Management System</p>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="filters">Account Filters</button>
+                <button class="tab-btn" data-tab="details">Account Details</button>
+            </div>
+
+            <!-- Account Filters Tab -->
+            <div id="filtersTab" class="tab-content active">
+                <div class="filters-section">
+                    <h2>Account Filters</h2>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="revenueFilter" class="form-label">Revenue Range</label>
+                            <select id="revenueFilter" class="form-control">
+                                <option value="">All Revenue Ranges</option>
+                                <option value="$10 mil. - $25 mil.">$10 mil. - $25 mil.</option>
+                                <option value="$25 mil. - $50 mil.">$25 mil. - $50 mil.</option>
+                                <option value="$50 mil. - $100 mil.">$50 mil. - $100 mil.</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="employeeFilter" class="form-label">Employee Count</label>
+                            <select id="employeeFilter" class="form-control">
+                                <option value="">All Sizes</option>
+                                <option value="1-500">1-500</option>
+                                <option value="501-1000">501-1000</option>
+                                <option value="1001+">1001+</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="segmentationFilter" class="form-label">Segmentation</label>
+                            <select id="segmentationFilter" class="form-control">
+                                <option value="">All Segments</option>
+                                <option value="Enterprise">Enterprise</option>
+                                <option value="Mid-Market">Mid-Market</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="assignedToFilter" class="form-label">Assigned To</label>
+                            <select id="assignedToFilter" class="form-control">
+                                <option value="">All Representatives</option>
+                                <option value="Jordan Green">Jordan Green</option>
+                                <option value="Blake Davis">Blake Davis</option>
+                                <option value="Morgan Lee">Morgan Lee</option>
+                                <option value="Avery Reid">Avery Reid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <div class="search-group">
+                            <input type="text" id="searchInput" class="form-control" placeholder="Search companies...">
+                        </div>
+                        <div class="action-buttons">
+                            <button id="clearFilters" class="btn btn--secondary">Clear Filters</button>
+                            <button id="exportData" class="btn btn--primary">Export Data</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-section">
+                    <div class="results-header">
+                        <h3 id="resultsCount">Loading...</h3>
+                        <div id="loadingIndicator" class="loading-indicator">
+                            <div class="spinner"></div>
+                            <span>Loading accounts...</span>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="accountsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-column="Company Name">Company Name <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Assigned To">Assigned To <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Account Type">Account Type <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Prospect Score">Score <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Revenue Estimate">Revenue <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Employees">Employees <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Segmentation">Segment <span class="sort-indicator"></span></th>
+                                    <th class="sortable" data-column="Country">Country <span class="sort-indicator"></span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <!-- Table rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Details Tab -->
+            <div id="detailsTab" class="tab-content">
+                <div class="details-section">
+                    <h2>Account Details</h2>
+                    <div class="company-selector">
+                        <div class="form-group">
+                            <label for="companySelect" class="form-label">Select Company</label>
+                            <select id="companySelect" class="form-control">
+                                <option value="">Choose a company...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="companyDetails" class="company-details hidden">
+                        <div class="details-card">
+                            <div class="card-header">
+                                <h3 id="selectedCompanyName">Company Name</h3>
+                                <div class="company-meta">
+                                    <span id="companyType" class="status">Prospect</span>
+                                    <span id="companyScore" class="score">Score: 75</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="details-grid">
+                                    <div class="detail-group">
+                                        <label>Account Notes</label>
+                                        <div id="accountNotes" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Salesforce ID</label>
+                                        <div id="salesforceId" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Drop Notes</label>
+                                        <div id="dropNotes" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Assigned To</label>
+                                        <div id="assignedTo" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Revenue Estimate</label>
+                                        <div id="revenueEstimate" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Employees</label>
+                                        <div id="employeeCount" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Head Office</label>
+                                        <div id="headOffice" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Country</label>
+                                        <div id="country" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>Website</label>
+                                        <div id="website" class="detail-value">-</div>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label>LinkedIn</label>
+                                        <div id="linkedinUrl" class="detail-value">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="noCompanySelected" class="no-selection">
+                        <div class="no-selection-content">
+                            <h3>Select a Company</h3>
+                            <p>Choose a company from the dropdown above to view detailed account information.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
